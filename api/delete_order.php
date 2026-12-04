@@ -22,7 +22,7 @@ $is_admin = $_SESSION["is_admin"];
 if ($is_admin) {
     echo json_encode([
         "ok" => false,
-        "error" => ["message" => "Only users can delete a menu item."],
+        "error" => ["message" => "Only users can delete their own orders."],
     ]);
     return;
 }
@@ -49,10 +49,12 @@ if ($data === null || !$order_id) {
 
 // Check if order exists
 $select_order_query = "SELECT * FROM `Order` 
-                    WHERE id = :order_id";
+                    WHERE id = :order_id
+                    AND username = :username";
 try {
     $stmt = $pdo->prepare($select_order_query);
     $stmt->bindParam(":order_id", $order_id, PDO::PARAM_INT);
+    $stmt->bindParam(":username", $username, PDO::PARAM_STR);
     $stmt->execute();
 } catch (Exception $e) {
     echo json_encode([
@@ -75,10 +77,12 @@ if (!$select_order_result || count($select_order_result) === 0) {
 
 // Delete order
 $delete_order_query = "DELETE FROM `Order` 
-                    WHERE id = :order_id";
+                    WHERE id = :order_id
+                    AND username = :username";
 try {
     $stmt = $pdo->prepare($delete_order_query);
     $stmt->bindParam(":order_id", $order_id, PDO::PARAM_INT);
+    $stmt->bindParam(":username", $username, PDO::PARAM_STR);
     $stmt->execute();
 } catch (Exception $e) {
     echo json_encode([
