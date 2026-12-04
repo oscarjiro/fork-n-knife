@@ -62,7 +62,7 @@ try {
 }
 
 // Ensure menu exists
-if (count($result = $stmt->fetch(PDO::FETCH_ASSOC)) === 0) {
+if (!$stmt->fetch(PDO::FETCH_ASSOC)) {
     echo json_encode([
         "ok" => false,
         "error" => ["message" => "Menu does not exist."],
